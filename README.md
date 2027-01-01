@@ -1,4 +1,6 @@
-<p align="center"><img src="cforgelogo.png" alt="CForge logo" width="240"></p># CForge
+<p align="center"><img src="cforgelogo.png" alt="CForge logo" width="240"></p> 
+
+## CForge
 
 A small C11 library of utility functions.
 
