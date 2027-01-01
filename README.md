@@ -1,0 +1,38 @@
+# CForge
+
+A small C11 library of utility functions.
+
+| Header | Contents |
+|---|---|
+| `cforge/array.h` | sorting, searching and totals for `int` arrays |
+| `cforge/arraylist.h` | growable list of `double` |
+| `cforge/statistics.h` | mean, variance, percentile, rank and more |
+| `cforge/stack.h`, `queue.h`, `deque.h` | fixed-capacity containers of `int` |
+| `cforge/hashset.h` | set of up to 101 `int` values |
+| `cforge/strutil.h` | trim, case changes, join, replace |
+| `cforge/matrix.h`, `matrixd.h` | integer and double matrices, eigen (2x2, 3x3) |
+| `cforge/algebra.h` | quadratic and cubic roots |
+
+## Build
+
+```bash
+git clone https://github.com/TharunKumarKG/CForge.git
+cd CForge
+make          # builds libcforge.a
+make test
+make demo
+```
+
+## Use
+
+```c
+#include "cforge.h"
+```
+
+```bash
+cc -Iinclude app.c libcforge.a -lm
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
