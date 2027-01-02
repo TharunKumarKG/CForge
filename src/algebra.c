@@ -3,7 +3,7 @@
 
 static const double PI = 3.14159265358979323846;
 
-int cfSolveQuadratic(double a, double b, double c, cf_root out[2]) {
+int solveQuadratic(double a, double b, double c, cf_root out[2]) {
     if (a == 0) return 0;
     double d = b * b - 4 * a * c;
     if (d < 0) {
@@ -20,7 +20,7 @@ int cfSolveQuadratic(double a, double b, double c, cf_root out[2]) {
     return 2;
 }
 
-int cfSolveCubic(double a, double b, double c, double d, cf_root out[3]) {
+int solveCubic(double a, double b, double c, double d, cf_root out[3]) {
     if (a == 0) return 0;
     b /= a; c /= a; d /= a;
     double q = (3 * c - b * b) / 9;

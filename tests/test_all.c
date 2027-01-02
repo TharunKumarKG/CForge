@@ -8,9 +8,9 @@
 
 static void checkEigen(int n, const double *v) {
     cf_matrixd m;
-    assert(cfMatrixDInit(&m, n, n));
+    assert(matrixDInit(&m, n, n));
     for (int i = 0; i < n * n; i++) m.arr[i / n][i % n] = v[i];
-    cf_matrixd val = cfMatrixDEigenvalues(&m), vec = cfMatrixDEigenvectors(&m);
+    cf_matrixd val = matrixDEigenvalues(&m), vec = matrixDEigenvectors(&m);
     assert(val.arr && vec.arr);
     for (int k = 0; k < n; k++) {
         double norm = 0;
@@ -23,74 +23,74 @@ static void checkEigen(int n, const double *v) {
         assert(NEAR(norm, 1));
     }
     if (n == 3 && v[1] == 0 && v[3] == 0)  /* diagonal: vectors independent */
-        assert(cfMatrixDRank(&vec) == 3);
-    cfMatrixDFree(&m); cfMatrixDFree(&val); cfMatrixDFree(&vec);
+        assert(matrixDRank(&vec) == 3);
+    matrixDFree(&m); matrixDFree(&val); matrixDFree(&vec);
 }
 
 int main(void) {
     int a[] = {5, 1, 4, 2, 3}, x;
-    cfArraySort(a, 5);
-    assert(cfArrayIsSorted(a, 5) && cfArrayBinarySearch(a, 5, 4) == 3);
-    assert(cfArraySum(a, 5) == 15 && cfArrayProd(a, 5) == 120);
+    arraySort(a, 5);
+    assert(arrayIsSorted(a, 5) && arrayBinarySearch(a, 5, 4) == 3);
+    assert(arraySum(a, 5) == 15 && arrayProd(a, 5) == 120);
 
     cf_list l;
-    assert(cfListInit(&l, 0));
-    for (int i = 4; i >= 1; i--) assert(cfListAdd(&l, i));
-    assert(NEAR(cfStatMean(&l), 2.5) && NEAR(cfStatVariance(&l), 1.25));
-    assert(cfStatRange(&l) == 3 && cfStatRank(&l, 3) == 3);
-    cfListFree(&l);
+    assert(listInit(&l, 0));
+    for (int i = 4; i >= 1; i--) assert(listAdd(&l, i));
+    assert(NEAR(statMean(&l), 2.5) && NEAR(statVariance(&l), 1.25));
+    assert(statRange(&l) == 3 && statRank(&l, 3) == 3);
+    listFree(&l);
 
     cf_stack s;
-    assert(cfStackInit(&s, 1) && cfStackPush(&s, -1) && !cfStackPush(&s, 2));
-    assert(cfStackPop(&s, &x) && x == -1 && !cfStackPop(&s, &x));
-    cfStackFree(&s);
+    assert(stackInit(&s, 1) && stackPush(&s, -1) && !stackPush(&s, 2));
+    assert(stackPop(&s, &x) && x == -1 && !stackPop(&s, &x));
+    stackFree(&s);
 
     cf_queue q;
-    assert(cfQueueInit(&q, 2));
+    assert(queueInit(&q, 2));
     for (int i = 0; i < 10; i++)
-        assert(cfQueueEnqueue(&q, i) && cfQueueDequeue(&q, &x) && x == i);
-    cfQueueFree(&q);
+        assert(queueEnqueue(&q, i) && queueDequeue(&q, &x) && x == i);
+    queueFree(&q);
 
     cf_deque d;
-    assert(cfDequeInit(&d, 2) && cfDequePushFront(&d, 1) && cfDequePushBack(&d, 2));
-    assert(cfDequePopBack(&d, &x) && x == 2);
-    cfDequeFree(&d);
+    assert(dequeInit(&d, 2) && dequePushFront(&d, 1) && dequePushBack(&d, 2));
+    assert(dequePopBack(&d, &x) && x == 2);
+    dequeFree(&d);
 
     cf_hashset h;
-    cfHashSetInit(&h);
-    assert(cfHashSetInsert(&h, 1) && cfHashSetInsert(&h, 102));
-    assert(cfHashSetRemove(&h, 1) && cfHashSetContains(&h, 102));
-    assert(!cfHashSetInsert(&h, 102));
+    hashSetInit(&h);
+    assert(hashSetInsert(&h, 1) && hashSetInsert(&h, 102));
+    assert(hashSetRemove(&h, 1) && hashSetContains(&h, 102));
+    assert(!hashSetInsert(&h, 102));
 
     char buf[16] = "  hi there  ";
-    cfStrTrim(buf);
+    strTrim(buf);
     assert(!strcmp(buf, "hi there"));
-    assert(cfStrReplace(buf, sizeof buf, "hi", "hello") && !strcmp(buf, "hello there"));
-    assert(!cfStrReplace(buf, sizeof buf, "hello", "a very long greeting"));
-    assert(cfStrCount(buf, "e") == 3 && cfStrCount(buf, "") == 0);
-    cfStrTrim(strcpy(buf, "   "));
+    assert(strReplace(buf, sizeof buf, "hi", "hello") && !strcmp(buf, "hello there"));
+    assert(!strReplace(buf, sizeof buf, "hello", "a very long greeting"));
+    assert(strCount(buf, "e") == 3 && strCount(buf, "") == 0);
+    strTrim(strcpy(buf, "   "));
     assert(buf[0] == '\0');
 
     cf_root r[3];
-    assert(cfSolveCubic(1, -6, 11, -6, r) == 3);
+    assert(solveCubic(1, -6, 11, -6, r) == 3);
     assert(NEAR(r[0].re + r[1].re + r[2].re, 6) && NEAR(r[0].re * r[1].re * r[2].re, 6));
 
     cf_matrix m;
-    assert(cfMatrixInit(&m, 2, 3));
-    cfMatrixArrange(&m, 1, 6, 1);
-    assert(cfMatrixRank(&m) == 2 && !cfMatrixGet(&m, 2, 0, &x));
-    cfMatrixFree(&m);
-    assert(cfMatrixInit(&m, 3, 3));
+    assert(matrixInit(&m, 2, 3));
+    matrixArrange(&m, 1, 6, 1);
+    assert(matrixRank(&m) == 2 && !matrixGet(&m, 2, 0, &x));
+    matrixFree(&m);
+    assert(matrixInit(&m, 3, 3));
     int v[] = {0, 2, 1, 1, 0, 0, 0, 0, 4};
     for (int i = 0; i < 9; i++) m.arr[i / 3][i % 3] = v[i];
-    assert(cfMatrixDeterminant(&m) == -8);
-    cf_matrixd inv = cfMatrixInverse(&m);
+    assert(matrixDeterminant(&m) == -8);
+    cf_matrixd inv = matrixInverse(&m);
     assert(inv.arr && NEAR(inv.arr[1][0], 0.5));
-    cfMatrixDFree(&inv);
-    cfMatrixArrange(&m, 1, 9, 1);
-    inv = cfMatrixInverse(&m);
-    assert(!inv.arr && cfMatrixRank(&m) == 2);
-    cfMatrixFree(&m);
+    matrixDFree(&inv);
+    matrixArrange(&m, 1, 9, 1);
+    inv = matrixInverse(&m);
+    assert(!inv.arr && matrixRank(&m) == 2);
+    matrixFree(&m);
 
     checkEigen(2, (double[]){2, 0, 0, 3});
     checkEigen(2, (double[]){2, 1, 1, 2});

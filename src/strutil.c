@@ -2,7 +2,7 @@
 #include <string.h>
 #include "cforge/strutil.h"
 
-int cfStrJoin(char *dst, size_t size, const char *const *parts, size_t n, const char *sep) {
+int strJoin(char *dst, size_t size, const char *const *parts, size_t n, const char *sep) {
     size_t need = 1, sl = strlen(sep);
     for (size_t i = 0; i < n; i++) need += strlen(parts[i]) + (i ? sl : 0);
     if (need > size) return 0;
@@ -17,7 +17,7 @@ int cfStrJoin(char *dst, size_t size, const char *const *parts, size_t n, const 
     return 1;
 }
 
-int cfStrReplace(char *str, size_t size, const char *search, const char *with) {
+int strReplace(char *str, size_t size, const char *search, const char *with) {
     if (!*search) return 0;
     char *pos = strstr(str, search);
     if (!pos) return 0;
@@ -28,7 +28,7 @@ int cfStrReplace(char *str, size_t size, const char *search, const char *with) {
     return 1;
 }
 
-void cfStrTrim(char *str) {
+void strTrim(char *str) {
     char *start = str;
     while (isspace((unsigned char)*start)) start++;
     size_t len = strlen(start);
@@ -37,10 +37,10 @@ void cfStrTrim(char *str) {
     str[len] = '\0';
 }
 
-void cfStrUpper(char *s) { for (; *s; s++) *s = (char)toupper((unsigned char)*s); }
-void cfStrLower(char *s) { for (; *s; s++) *s = (char)tolower((unsigned char)*s); }
+void strUpper(char *s) { for (; *s; s++) *s = (char)toupper((unsigned char)*s); }
+void strLower(char *s) { for (; *s; s++) *s = (char)tolower((unsigned char)*s); }
 
-void cfStrCapitalize(char *s) {
+void strCapitalize(char *s) {
     int start = 1;
     for (; *s; s++) {
         if (isspace((unsigned char)*s)) start = 1;
@@ -48,19 +48,19 @@ void cfStrCapitalize(char *s) {
     }
 }
 
-void cfStrSwapcase(char *s) {
+void strSwapcase(char *s) {
     for (; *s; s++) {
         unsigned char c = (unsigned char)*s;
         *s = (char)(isupper(c) ? tolower(c) : toupper(c));
     }
 }
 
-ptrdiff_t cfStrFind(const char *str, const char *sub) {
+ptrdiff_t strFind(const char *str, const char *sub) {
     const char *p = strstr(str, sub);
     return p ? p - str : -1;
 }
 
-size_t cfStrCount(const char *str, const char *sub) {
+size_t strCount(const char *str, const char *sub) {
     size_t c = 0, n = strlen(sub);
     if (!n) return 0;
     while ((str = strstr(str, sub)) != NULL) { c++; str += n; }

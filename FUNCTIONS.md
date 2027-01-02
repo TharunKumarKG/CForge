@@ -9,6 +9,22 @@ int solveQuadratic(double a, double b, double c, cf_root out[2]);
 int solveCubic(double a, double b, double c, double d, cf_root out[3]);
 ```
 
+## `cforge/algorithms.h`
+
+```c
+void algoBubbleSort(int *a, size_t n);
+void algoSelectionSort(int *a, size_t n);
+void algoInsertionSort(int *a, size_t n);
+void algoQuickSort(int *a, size_t n);
+unsigned long long algoGcd(unsigned long long a, unsigned long long b);
+unsigned long long algoLcm(unsigned long long a, unsigned long long b);
+int algoIsPrime(unsigned long long n);
+size_t algoPrimes(int limit, int *out, size_t max);
+int algoFactorial(unsigned n, unsigned long long *out);
+int algoFibonacci(unsigned n, unsigned long long *out);
+size_t algoLcsLength(const char *a, const char *b);
+```
+
 ## `cforge/array.h`
 
 ```c
@@ -44,6 +60,56 @@ int listContains(const cf_list *l, double value);
 int listSquare(const cf_list *src, cf_list *out);
 ```
 
+## `cforge/avl.h`
+
+```c
+void avlInit(cf_avl *t);
+void avlFree(cf_avl *t);
+int avlInsert(cf_avl *t, int value);
+int avlRemove(cf_avl *t, int value);
+int avlContains(const cf_avl *t, int value);
+int avlHeight(const cf_avl *t);
+size_t avlInorder(const cf_avl *t, int *out, size_t max);
+```
+
+## `cforge/basic.h`
+
+```c
+int ioReadInt(const char *prompt, int *out);
+int ioReadDouble(const char *prompt, double *out);
+int ioReadText(const char *prompt, char *out, size_t size);
+```
+
+## `cforge/bst.h`
+
+```c
+void bstInit(cf_bst *t);
+void bstFree(cf_bst *t);
+int bstInsert(cf_bst *t, int value);
+int bstRemove(cf_bst *t, int value);
+int bstContains(const cf_bst *t, int value);
+int bstMin(const cf_bst *t, int *out);
+int bstMax(const cf_bst *t, int *out);
+size_t bstInorder(const cf_bst *t, int *out, size_t max);
+```
+
+## `cforge/dataframe.h`
+
+```c
+int frameReadCsv(cf_frame *f, const char *path);
+int frameWriteCsv(const cf_frame *f, const char *path);
+void frameFree(cf_frame *f);
+void framePrint(const cf_frame *f, size_t maxRows);
+void frameDescribe(const cf_frame *f);
+long frameColumnIndex(const cf_frame *f, const char *name);
+const double *frameNumbers(const cf_frame *f, const char *name);
+int frameSelect(const cf_frame *f, const char *const *names, size_t n, cf_frame *out);
+int frameFilter(const cf_frame *f, int (*keep)(const cf_frame *, size_t row), cf_frame *out);
+int frameSortBy(const cf_frame *f, const char *name, int ascending, cf_frame *out);
+int frameDropNa(const cf_frame *f, cf_frame *out);
+int frameGroupBy(const cf_frame *f, const char *key, const char *value, cf_reduce op, cf_frame *out);
+```
+
 ## `cforge/deque.h`
 
 ```c
@@ -55,6 +121,33 @@ int dequePopFront(cf_deque *d, int *out);
 int dequePopBack(cf_deque *d, int *out);
 ```
 
+## `cforge/distributions.h`
+
+```c
+double distNormalPdf(double x, double mean, double sd);
+double distNormalCdf(double x, double mean, double sd);
+double distBinomialPmf(unsigned k, unsigned n, double p);
+double distBinomialCdf(unsigned k, unsigned n, double p);
+double distPoissonPmf(unsigned k, double lambda);
+double distPoissonCdf(unsigned k, double lambda);
+double distChiSquareCdf(double x, double df);
+double distTCdf(double t, double df);
+double distFCdf(double f, double df1, double df2);
+double distChiSquareSf(double x, double df);
+double distFSf(double f, double df1, double df2);
+```
+
+## `cforge/graph.h`
+
+```c
+int graphInit(cf_graph *g, int n, int directed);
+void graphFree(cf_graph *g);
+int graphAddEdge(cf_graph *g, int from, int to, int weight);
+int graphBfs(const cf_graph *g, int start, int *order);
+int graphDfs(const cf_graph *g, int start, int *order);
+int graphShortestPaths(const cf_graph *g, int start, long long *dist);
+```
+
 ## `cforge/hashset.h`
 
 ```c
@@ -63,6 +156,30 @@ bool hashSetContains(const cf_hashset *s, int value);
 bool hashSetInsert(cf_hashset *s, int value);
 bool hashSetRemove(cf_hashset *s, int value);
 void hashSetPrint(const cf_hashset *s);
+```
+
+## `cforge/heap.h`
+
+```c
+void heapInit(cf_heap *h, int isMax);
+void heapFree(cf_heap *h);
+int heapPush(cf_heap *h, int value);
+int heapPop(cf_heap *h, int *out);
+int heapPeek(const cf_heap *h, int *out);
+```
+
+## `cforge/hypothesis.h`
+
+```c
+int testZ(const double *x, size_t n, double mu, double sigma, cf_test *out);
+int testTOneSample(const double *x, size_t n, double mu, cf_test *out);
+int testTTwoSample(const double *a, size_t na, const double *b, size_t nb, cf_test *out);
+int testTPaired(const double *a, const double *b, size_t n, cf_test *out);
+int testFVariance(const double *a, size_t na, const double *b, size_t nb, cf_effect *out);
+int testChiSquareFit(const double *observed, const double *expected, size_t n, cf_test *out);
+int testChiSquareIndependence(const double *table, size_t rows, size_t cols, cf_test *out);
+int anovaOneWay(const double *const *groups, const size_t *sizes, size_t k, cf_effect *out);
+int anovaTwoWay(const double *table, size_t rows, size_t cols, cf_anova2 *out);
 ```
 
 ## `cforge/matrix.h`
@@ -112,6 +229,30 @@ cf_matrixd matrixDEigenvalues(const cf_matrixd *m);
 cf_matrixd matrixDEigenvectors(const cf_matrixd *m);
 ```
 
+## `cforge/numeric.h`
+
+```c
+cf_matrixd numArange(double start, double stop, double step);
+cf_matrixd numLinspace(double start, double stop, int n);
+cf_matrixd numReshape(const cf_matrixd *m, int rows, int cols);
+cf_matrixd numSlice(const cf_matrixd *m, int row0, int row1, int col0, int col1);
+cf_matrixd numApply(const cf_matrixd *m, double (*f)(double));
+cf_matrixd numScale(const cf_matrixd *m, double factor, double shift);
+cf_matrixd numMultiply(const cf_matrixd *a, const cf_matrixd *b);
+cf_matrixd numDivide(const cf_matrixd *a, const cf_matrixd *b);
+cf_matrixd numReduce(const cf_matrixd *m, cf_reduce op, int axis);
+```
+
+## `cforge/priorityqueue.h`
+
+```c
+void pqueueInit(cf_pqueue *q);
+void pqueueFree(cf_pqueue *q);
+int pqueuePush(cf_pqueue *q, int value, int priority);
+int pqueuePop(cf_pqueue *q, int *value);
+int pqueuePeek(const cf_pqueue *q, int *value);
+```
+
 ## `cforge/queue.h`
 
 ```c
@@ -123,6 +264,28 @@ int queuePeek(const cf_queue *q, int *out);
 int queueIsEmpty(const cf_queue *q);
 int queueIsFull(const cf_queue *q);
 void queuePrint(const cf_queue *q);
+```
+
+## `cforge/regression.h`
+
+```c
+int statCovariance(const double *x, const double *y, size_t n, double *out);
+int statPearson(const double *x, const double *y, size_t n, double *r);
+int statSpearman(const double *x, const double *y, size_t n, double *rho);
+int statLinearRegression(const double *x, const double *y, size_t n, cf_line *out);
+```
+
+## `cforge/science.h`
+
+```c
+typedef double (*cf_func)(double x);
+int sciBisect(cf_func f, double lo, double hi, double *root);
+int sciNewton(cf_func f, double start, double *root);
+double sciDerivative(cf_func f, double x);
+double sciIntegrate(cf_func f, double a, double b, int steps);
+double sciMinimize(cf_func f, double lo, double hi);
+int sciInterpolate(const double *x, const double *y, size_t n, double at, double *out);
+int sciSolve(double *a, double *b, size_t n);
 ```
 
 ## `cforge/stack.h`
@@ -166,4 +329,17 @@ void strCapitalize(char *str);
 void strSwapcase(char *str);
 ptrdiff_t strFind(const char *str, const char *sub);
 size_t strCount(const char *str, const char *sub);
+```
+
+## `cforge/tree.h`
+
+```c
+void treeInit(cf_tree *t);
+void treeFree(cf_tree *t);
+int treeInsert(cf_tree *t, int value);
+int treeContains(const cf_tree *t, int value);
+int treeHeight(const cf_tree *t);
+size_t treePreorder(const cf_tree *t, int *out, size_t max);
+size_t treeInorder(const cf_tree *t, int *out, size_t max);
+size_t treePostorder(const cf_tree *t, int *out, size_t max);
 ```

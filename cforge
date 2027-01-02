@@ -1,0 +1,88 @@
+#!/bin/sh
+# CForge package manager. Installs libraries from this folder into ~/.cforge
+set -eu
+SRC=$(cd "$(dirname "$0")" && pwd)
+HOME_DIR=${CFORGE_HOME:-"$HOME/.cforge"}
+CC=${CC:-cc}
+
+all_packages() { for f in "$SRC"/src/*.c; do basename "$f" .c; done; }
+
+expand() { # group names -> package names
+    case $1 in
+        all) all_packages ;;
+        ds) echo array arraylist stack queue deque hashset tree bst avl heap priorityqueue graph ;;
+        numpy) echo numeric matrix matrixd ;;
+        pandas) echo dataframe ;;
+        scipy) echo science distributions hypothesis regression ;;
+        stats) echo statistics distributions hypothesis regression ;;
+        math) echo algebra matrix matrixd ;;
+        *) [ -f "$SRC/src/$1.c" ] || { echo "Unknown package: $1" >&2; return 1; }; echo "$1" ;;
+    esac
+}
+
+deps() {
+    case $1 in
+        queue) echo deque ;;
+        statistics) echo arraylist ;;
+        hypothesis) echo distributions ;;
+        matrixd) echo algebra ;;
+        matrix|numeric) echo matrixd algebra ;;
+        dataframe) echo numeric matrixd algebra ;;
+    esac
+}
+
+refresh() { # rebuild include/ and lib/ from the installed list
+    rm -rf "$HOME_DIR/include" "$HOME_DIR/lib"
+    mkdir -p "$HOME_DIR/include/cforge" "$HOME_DIR/lib" "$HOME_DIR/installed"
+    for m in "$HOME_DIR"/installed/*; do
+        [ -e "$m" ] || continue
+        p=$(basename "$m")
+        for d in $p $(deps "$p"); do cp "$SRC/include/cforge/$d.h" "$HOME_DIR/include/cforge/"; done
+        cp "$SRC/lib/lib$p.a" "$HOME_DIR/lib/"
+    done
+    for h in "$HOME_DIR"/include/cforge/*.h; do
+        [ -e "$h" ] && echo "#include \"cforge/$(basename "$h")\""
+    done > "$HOME_DIR/include/cforge.h"
+}
+
+cmd=${1:-help}
+[ $# -gt 0 ] && shift
+case $cmd in
+    list)
+        for p in $(all_packages); do
+            if [ -e "$HOME_DIR/installed/$p" ]; then echo "$p (installed)"; else echo "$p"; fi
+        done
+        echo "Groups: all ds numpy pandas scipy stats math" ;;
+    install)
+        [ $# -gt 0 ] || { echo "Usage: cforge install <package>..." >&2; exit 1; }
+        wanted=""
+        for a in "$@"; do wanted="$wanted $(expand "$a")"; done
+        mkdir -p "$HOME_DIR/installed"
+        for p in $wanted; do
+            make -s -C "$SRC" "lib/lib$p.a"
+            : > "$HOME_DIR/installed/$p"
+            echo "Installed $p"
+        done
+        refresh ;;
+    remove)
+        [ $# -gt 0 ] || { echo "Usage: cforge remove <package>..." >&2; exit 1; }
+        for a in "$@"; do
+            names=$(expand "$a")
+            for p in $names; do rm -f "$HOME_DIR/installed/$p"; done
+        done
+        refresh ;;
+    build|run)
+        [ $# -gt 0 ] || { echo "Usage: cforge $cmd file.c" >&2; exit 1; }
+        file=$1
+        out=${file%.c}
+        [ "$out" != "$file" ] || { echo "Give a .c file" >&2; exit 1; }
+        libs=""
+        for l in "$HOME_DIR"/lib/*.a; do [ -e "$l" ] && libs="$libs $l"; done
+        [ -n "$libs" ] || { echo "Nothing installed. Try: cforge install all" >&2; exit 1; }
+        $CC -std=c11 -Wall -Wextra -I"$HOME_DIR/include" "$file" $libs -lm -o "$out"
+        if [ "$cmd" = run ]; then
+            case $out in /*) "$out" ;; *) "./$out" ;; esac
+        fi ;;
+    *)
+        echo "Usage: cforge list | install <pkg> | remove <pkg> | build file.c | run file.c" ;;
+esac

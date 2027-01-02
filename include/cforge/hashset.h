@@ -11,10 +11,10 @@ typedef struct {
     int count;
 } cf_hashset;
 
-void cfHashSetInit(cf_hashset *s);
-bool cfHashSetContains(const cf_hashset *s, int value);
-bool cfHashSetInsert(cf_hashset *s, int value); /* false if present or full */
-bool cfHashSetRemove(cf_hashset *s, int value);
-void cfHashSetPrint(const cf_hashset *s);
+void hashSetInit(cf_hashset *s);
+bool hashSetContains(const cf_hashset *s, int value);
+bool hashSetInsert(cf_hashset *s, int value); /* false if present or full */
+bool hashSetRemove(cf_hashset *s, int value);
+void hashSetPrint(const cf_hashset *s);
 
 #endif
