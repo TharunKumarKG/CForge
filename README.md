@@ -15,6 +15,9 @@ A small C11 library of utility functions.
 | `cforge/matrix.h`, `matrixd.h` | integer and double matrices, eigen (2x2, 3x3) |
 | `cforge/algebra.h` | quadratic and cubic roots |
 
+See the [function reference](FUNCTIONS.md).
+
+
 ## Build
 
 ```bash
