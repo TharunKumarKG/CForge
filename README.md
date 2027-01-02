@@ -38,3 +38,23 @@ cc -Iinclude app.c libcforge.a -lm
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Separate libraries
+
+`make` also builds one library per module in `lib/`, for example:
+
+```bash
+cc -Iinclude app.c lib/libstack.a -o app
+```
+
+Add `-lm` for `libalgebra.a`, `libdistributions.a`, `libhypothesis.a`, `libregression.a`, `libnumeric.a`, `libdataframe.a`, `libstatistics.a`, `libmatrix.a` and `libmatrixd.a`.
+
+## For students
+
+Install packages with `./cforge install <name>`. See [Getting started](docs/GETTING_STARTED.md).
+
+## Windows
+
+With GCC (MinGW) installed, run `build.bat`, then `run.bat myapp.c`. `build.bat test` also runs the tests.
+
+See the [function reference](FUNCTIONS.md).

@@ -7,18 +7,18 @@
 
 static const cf_matrixd NONE = {NULL, 0, 0};
 
-int cfMatrixDInit(cf_matrixd *m, int rows, int cols) {
+int matrixDInit(cf_matrixd *m, int rows, int cols) {
     *m = NONE;
     if (rows <= 0 || cols <= 0) return 0;
     double **a = calloc((size_t)rows, sizeof *a);
     if (!a) return 0;
     *m = (cf_matrixd){a, rows, cols};
     for (int i = 0; i < rows; i++)
-        if (!(a[i] = calloc((size_t)cols, sizeof **a))) { cfMatrixDFree(m); return 0; }
+        if (!(a[i] = calloc((size_t)cols, sizeof **a))) { matrixDFree(m); return 0; }
     return 1;
 }
 
-void cfMatrixDFree(cf_matrixd *m) {
+void matrixDFree(cf_matrixd *m) {
     if (m->arr) for (int i = 0; i < m->rows; i++) free(m->arr[i]);
     free(m->arr);
     *m = NONE;
@@ -28,36 +28,36 @@ static int inside(const cf_matrixd *m, int r, int c) {
     return r >= 0 && r < m->rows && c >= 0 && c < m->cols;
 }
 
-int cfMatrixDGet(const cf_matrixd *m, int r, int c, double *out) {
+int matrixDGet(const cf_matrixd *m, int r, int c, double *out) {
     if (!inside(m, r, c)) return 0;
     *out = m->arr[r][c];
     return 1;
 }
 
-int cfMatrixDSet(cf_matrixd *m, int r, int c, double v) {
+int matrixDSet(cf_matrixd *m, int r, int c, double v) {
     if (!inside(m, r, c)) return 0;
     m->arr[r][c] = v;
     return 1;
 }
 
-void cfMatrixDPrint(const cf_matrixd *m) {
+void matrixDPrint(const cf_matrixd *m) {
     for (int i = 0; i < m->rows; i++) {
         for (int j = 0; j < m->cols; j++) printf("%.4g ", m->arr[i][j]);
         printf("\n");
     }
 }
 
-void cfMatrixDFill(cf_matrixd *m, double v) {
+void matrixDFill(cf_matrixd *m, double v) {
     for (int i = 0; i < m->rows; i++)
         for (int j = 0; j < m->cols; j++) m->arr[i][j] = v;
 }
 
-void cfMatrixDIdentity(cf_matrixd *m) {
+void matrixDIdentity(cf_matrixd *m) {
     for (int i = 0; i < m->rows; i++)
         for (int j = 0; j < m->cols; j++) m->arr[i][j] = i == j;
 }
 
-void cfMatrixDArrange(cf_matrixd *m, double start, double end, double step) {
+void matrixDArrange(cf_matrixd *m, double start, double end, double step) {
     double v = start;
     for (int i = 0; i < m->rows; i++)
         for (int j = 0; j < m->cols; j++, v += step) {
@@ -68,28 +68,28 @@ void cfMatrixDArrange(cf_matrixd *m, double start, double end, double step) {
 
 static cf_matrixd combine(const cf_matrixd *a, const cf_matrixd *b, double sign) {
     cf_matrixd r = NONE;
-    if (a->rows != b->rows || a->cols != b->cols || !cfMatrixDInit(&r, a->rows, a->cols))
+    if (a->rows != b->rows || a->cols != b->cols || !matrixDInit(&r, a->rows, a->cols))
         return r;
     for (int i = 0; i < r.rows; i++)
         for (int j = 0; j < r.cols; j++) r.arr[i][j] = a->arr[i][j] + sign * b->arr[i][j];
     return r;
 }
 
-cf_matrixd cfMatrixDAdd(const cf_matrixd *a, const cf_matrixd *b) { return combine(a, b, 1); }
-cf_matrixd cfMatrixDSub(const cf_matrixd *a, const cf_matrixd *b) { return combine(a, b, -1); }
+cf_matrixd matrixDAdd(const cf_matrixd *a, const cf_matrixd *b) { return combine(a, b, 1); }
+cf_matrixd matrixDSub(const cf_matrixd *a, const cf_matrixd *b) { return combine(a, b, -1); }
 
-cf_matrixd cfMatrixDMul(const cf_matrixd *a, const cf_matrixd *b) {
+cf_matrixd matrixDMul(const cf_matrixd *a, const cf_matrixd *b) {
     cf_matrixd r = NONE;
-    if (a->cols != b->rows || !cfMatrixDInit(&r, a->rows, b->cols)) return r;
+    if (a->cols != b->rows || !matrixDInit(&r, a->rows, b->cols)) return r;
     for (int i = 0; i < r.rows; i++)
         for (int j = 0; j < r.cols; j++)
             for (int k = 0; k < a->cols; k++) r.arr[i][j] += a->arr[i][k] * b->arr[k][j];
     return r;
 }
 
-cf_matrixd cfMatrixDTranspose(const cf_matrixd *m) {
+cf_matrixd matrixDTranspose(const cf_matrixd *m) {
     cf_matrixd r;
-    if (!cfMatrixDInit(&r, m->cols, m->rows)) return r;
+    if (!matrixDInit(&r, m->cols, m->rows)) return r;
     for (int i = 0; i < m->rows; i++)
         for (int j = 0; j < m->cols; j++) r.arr[j][i] = m->arr[i][j];
     return r;
@@ -97,7 +97,7 @@ cf_matrixd cfMatrixDTranspose(const cf_matrixd *m) {
 
 static cf_matrixd copy(const cf_matrixd *m) {
     cf_matrixd r;
-    if (!cfMatrixDInit(&r, m->rows, m->cols)) return r;
+    if (!matrixDInit(&r, m->rows, m->cols)) return r;
     for (int i = 0; i < m->rows; i++)
         for (int j = 0; j < m->cols; j++) r.arr[i][j] = m->arr[i][j];
     return r;
@@ -143,51 +143,51 @@ static double tolerance(const cf_matrixd *m) {
     return largest(m) * DBL_EPSILON * (m->rows > m->cols ? m->rows : m->cols);
 }
 
-int cfMatrixDRank(const cf_matrixd *m) {
+int matrixDRank(const cf_matrixd *m) {
     cf_matrixd t = copy(m);
     if (!t.arr) return -1;
     int r = reduce(&t, tolerance(m), NULL, NULL);
-    cfMatrixDFree(&t);
+    matrixDFree(&t);
     return r;
 }
 
-double cfMatrixDDeterminant(const cf_matrixd *m) {
+double matrixDDeterminant(const cf_matrixd *m) {
     if (m->rows != m->cols) return 0;
     cf_matrixd t = copy(m);
     if (!t.arr) return 0;
     double det = 0;
     reduce(&t, 0, NULL, &det);
-    cfMatrixDFree(&t);
+    matrixDFree(&t);
     return det;
 }
 
-double cfMatrixDTrace(const cf_matrixd *m) {
+double matrixDTrace(const cf_matrixd *m) {
     double s = 0;
     if (m->rows == m->cols) for (int i = 0; i < m->rows; i++) s += m->arr[i][i];
     return s;
 }
 
-cf_matrixd cfMatrixDAdjoint(const cf_matrixd *m) {
+cf_matrixd matrixDAdjoint(const cf_matrixd *m) {
     int n = m->rows;
     cf_matrixd adj = NONE, sub;
-    if (n != m->cols || !cfMatrixDInit(&adj, n, n)) return adj;
+    if (n != m->cols || !matrixDInit(&adj, n, n)) return adj;
     if (n == 1) { adj.arr[0][0] = 1; return adj; }
-    if (!cfMatrixDInit(&sub, n - 1, n - 1)) { cfMatrixDFree(&adj); return adj; }
+    if (!matrixDInit(&sub, n - 1, n - 1)) { matrixDFree(&adj); return adj; }
     for (int i = 0; i < n; i++)
         for (int j = 0; j < n; j++) {
             for (int r = 0; r < n - 1; r++)
                 for (int c = 0; c < n - 1; c++)
                     sub.arr[r][c] = m->arr[r + (r >= i)][c + (c >= j)];
-            adj.arr[j][i] = ((i + j) % 2 ? -1 : 1) * cfMatrixDDeterminant(&sub);
+            adj.arr[j][i] = ((i + j) % 2 ? -1 : 1) * matrixDDeterminant(&sub);
         }
-    cfMatrixDFree(&sub);
+    matrixDFree(&sub);
     return adj;
 }
 
-cf_matrixd cfMatrixDInverse(const cf_matrixd *m) {
+cf_matrixd matrixDInverse(const cf_matrixd *m) {
     int n = m->rows;
     cf_matrixd aug, inv = NONE;
-    if (n != m->cols || !cfMatrixDInit(&aug, n, 2 * n)) return inv;
+    if (n != m->cols || !matrixDInit(&aug, n, 2 * n)) return inv;
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) aug.arr[i][j] = m->arr[i][j];
         aug.arr[i][n + i] = 1;
@@ -196,46 +196,46 @@ cf_matrixd cfMatrixDInverse(const cf_matrixd *m) {
     if (piv) {
         reduce(&aug, tolerance(m), piv, NULL);
         /* invertible only if every pivot is in the left half */
-        if (piv[n - 1] == n - 1 && cfMatrixDRank(m) == n && cfMatrixDInit(&inv, n, n))
+        if (piv[n - 1] == n - 1 && matrixDRank(m) == n && matrixDInit(&inv, n, n))
             for (int i = 0; i < n; i++)
                 for (int j = 0; j < n; j++) inv.arr[i][j] = aug.arr[i][n + j];
     }
     free(piv);
-    cfMatrixDFree(&aug);
+    matrixDFree(&aug);
     return inv;
 }
 
-cf_matrixd cfMatrixDEigenvalues(const cf_matrixd *m) {
+cf_matrixd matrixDEigenvalues(const cf_matrixd *m) {
     cf_matrixd out = NONE;
     int n = m->rows;
     if (n != m->cols || (n != 2 && n != 3)) return out;
     cf_root root[3];
     double **a = m->arr;
     if (n == 2) {
-        cfSolveQuadratic(1, -cfMatrixDTrace(m),
+        solveQuadratic(1, -matrixDTrace(m),
                            a[0][0] * a[1][1] - a[0][1] * a[1][0], root);
     } else {
         double minors = a[0][0] * a[1][1] - a[0][1] * a[1][0]
                       + a[1][1] * a[2][2] - a[1][2] * a[2][1]
                       + a[0][0] * a[2][2] - a[0][2] * a[2][0];
-        cfSolveCubic(1, -cfMatrixDTrace(m), minors, -cfMatrixDDeterminant(m), root);
+        solveCubic(1, -matrixDTrace(m), minors, -matrixDDeterminant(m), root);
     }
     for (int i = 0; i < n; i++) if (root[i].im != 0) return out;
-    if (cfMatrixDInit(&out, 1, n))
+    if (matrixDInit(&out, 1, n))
         for (int i = 0; i < n; i++) out.arr[0][i] = root[i].re;
     return out;
 }
 
-cf_matrixd cfMatrixDEigenvectors(const cf_matrixd *m) {
-    cf_matrixd vals = cfMatrixDEigenvalues(m), vecs = NONE;
+cf_matrixd matrixDEigenvectors(const cf_matrixd *m) {
+    cf_matrixd vals = matrixDEigenvalues(m), vecs = NONE;
     if (!vals.arr) return vecs;
     int n = m->rows;
     double tol = 1e-6 * largest(m);
-    if (!cfMatrixDInit(&vecs, n, n)) { cfMatrixDFree(&vals); return vecs; }
+    if (!matrixDInit(&vecs, n, n)) { matrixDFree(&vals); return vecs; }
     for (int k = 0; k < n; k++) {
         double lambda = vals.arr[0][k];
         cf_matrixd t = copy(m);
-        if (!t.arr) { cfMatrixDFree(&vecs); break; }
+        if (!t.arr) { matrixDFree(&vecs); break; }
         for (int i = 0; i < n; i++) t.arr[i][i] -= lambda;
         int piv[3] = {0}, rank = reduce(&t, tol, piv, NULL);
         /* pick a different free column for each repeat of this eigenvalue */
@@ -252,8 +252,8 @@ cf_matrixd cfMatrixDEigenvectors(const cf_matrixd *m) {
         for (int r = 0; r < rank; r++) if (piv[r] != col) v[piv[r]] = -t.arr[r][col];
         for (int i = 0; i < n; i++) norm = hypot(norm, v[i]);
         for (int i = 0; i < n; i++) vecs.arr[i][k] = v[i] / norm;
-        cfMatrixDFree(&t);
+        matrixDFree(&t);
     }
-    cfMatrixDFree(&vals);
+    matrixDFree(&vals);
     return vecs;
 }

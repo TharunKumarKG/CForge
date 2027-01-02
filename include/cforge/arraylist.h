@@ -9,17 +9,17 @@ typedef struct {
 } cf_list;
 
 /* Functions returning int give 1 on success, 0 on failure. */
-int    cfListInit(cf_list *l, size_t capacity);
-void   cfListFree(cf_list *l);
-int    cfListAdd(cf_list *l, double value);
-int    cfListGet(const cf_list *l, size_t index, double *out);
-void   cfListPrint(const cf_list *l);
-void   cfListSort(cf_list *l);
-int    cfListIsSorted(const cf_list *l);
-void   cfListReverse(cf_list *l);
-void   cfListRotateRight(cf_list *l);
-size_t cfListCount(const cf_list *l, double value);
-int    cfListContains(const cf_list *l, double value);
-int    cfListSquare(const cf_list *src, cf_list *out); /* initialises out */
+int    listInit(cf_list *l, size_t capacity);
+void   listFree(cf_list *l);
+int    listAdd(cf_list *l, double value);
+int    listGet(const cf_list *l, size_t index, double *out);
+void   listPrint(const cf_list *l);
+void   listSort(cf_list *l);
+int    listIsSorted(const cf_list *l);
+void   listReverse(cf_list *l);
+void   listRotateRight(cf_list *l);
+size_t listCount(const cf_list *l, double value);
+int    listContains(const cf_list *l, double value);
+int    listSquare(const cf_list *src, cf_list *out); /* initialises out */
 
 #endif
